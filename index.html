@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>İngilizce - Türkçe Kelime Alıştırması</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:linear-gradient(135deg,#0f172a,#1e293b,#0369a1);
+    color:#0f172a;
+    padding:16px;
+  }
+  .card{
+    width:100%;
+    max-width:520px;
+    background:#f9fafb;
+    border-radius:18px;
+    box-shadow:0 18px 45px rgba(15,23,42,.55);
+    padding:20px 22px 18px;
+  }
+  .title{
+    font-size:20px;
+    font-weight:700;
+    margin-bottom:4px;
+    text-align:center;
+  }
+  .subtitle{
+    font-size:13px;
+    color:#6b7280;
+    text-align:center;
+    margin-bottom:10px;
+  }
+
+  /* Mod seçici */
+  .mode-toggle{
+    display:flex;
+    gap:6px;
+    background:#e5e7eb;
+    border-radius:999px;
+    padding:3px;
+    margin-bottom:10px;
+  }
+  .mode-btn{
+    flex:1;
+    border:none;
+    border-radius:999px;
+    padding:6px 8px;
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+    background:transparent;
+    color:#4b5563;
+    transition:background-color .15s, color .15s, transform .08s;
+  }
+  .mode-btn.active{
+    background:#2563eb;
+    color:#f9fafb;
+    box-shadow:0 8px 18px rgba(37,99,235,.3);
+    transform:translateY(-0.5px);
+  }
+
+  .stats{
+    display:flex;
+    justify-content:space-between;
+    font-size:12px;
+    margin-bottom:8px;
+    color:#4b5563;
+  }
+
+  /* Progress bar */
+  .progress-wrapper{
+    width:100%;
+    height:6px;
+    border-radius:999px;
+    background:#e5e7eb;
+    overflow:hidden;
+    margin-bottom:10px;
+  }
+  .progress-bar{
+    height:100%;
+    width:0%;
+    border-radius:999px;
+    background:linear-gradient(90deg,#22c55e,#2563eb);
+    transition:width .18s ease-out;
+  }
+
+  .english-word-label{
+    font-size:13px;
+    color:#6b7280;
+    margin-bottom:4px;
+  }
+  .english-word{
+    font-size:24px;
+    font-weight:700;
+    text-align:center;
+    padding:8px 10px;
+    border-radius:12px;
+    background:#e5f0ff;
+    color:#111827;
+    margin-bottom:14px;
+    min-height:40px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .input-group{
+    margin-bottom:10px;
+  }
+  input[type="text"]{
+    width:100%;
+    padding:10px 12px;
+    border-radius:10px;
+    border:1px solid #d1d5db;
+    font-size:14px;
+    outline:none;
+    transition:border-color .18s, box-shadow .18s, background-color .18s;
+    background:#ffffff;
+  }
+  input[type="text"]:focus{
+    border-color:#2563eb;
+    box-shadow:0 0 0 2px rgba(37,99,235,.25);
+    background:#f9fbff;
+  }
+  .buttons{
+    display:flex;
+    gap:8px;
+    margin-bottom:8px;
+    flex-wrap:wrap;
+  }
+  button{
+    flex:1;
+    border:none;
+    border-radius:999px;
+    padding:9px 10px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    transition:transform .08s, box-shadow .12s, background-color .15s, opacity .1s;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+  }
+  button:active{
+    transform:scale(.97);
+    box-shadow:none;
+  }
+  .next-btn{
+    background:#2563eb;
+    color:#f9fafb;
+    box-shadow:0 10px 20px rgba(37,99,235,.35);
+  }
+  .hint-btn{
+    background:#e5e7eb;
+    color:#111827;
+  }
+  .next-btn:hover{background:#1d4ed8;}
+  .hint-btn:hover{background:#d1d5db;}
+  .feedback{
+    font-size:13px;
+    margin-bottom:6px;
+  }
+  .feedback.correct{color:#16a34a;}
+  .feedback.wrong{color:#dc2626;}
+  .hint-box{
+    font-size:13px;
+    border-radius:10px;
+    padding:8px 10px;
+    background:#f3f4ff;
+    color:#111827;
+    min-height:30px;
+  }
+  .hint-label{
+    font-size:12px;
+    color:#6b7280;
+    margin-bottom:2px;
+  }
+  .hint-text{
+    font-weight:600;
+  }
+  .small{
+    margin-top:6px;
+    font-size:11px;
+    color:#9ca3af;
+    text-align:right;
+  }
+  .review-tag{
+    font-size:11px;
+    color:#f97316;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="title">Kelime Alıştırması</div>
+  <div class="subtitle">Hem İngilizce → Türkçe hem Türkçe → İngilizce pratik yap.</div>
+
+  <!-- Mod seçici -->
+  <div class="mode-toggle">
+    <button class="mode-btn active" id="modeEnTr">İng → Tr</button>
+    <button class="mode-btn" id="modeTrEn">Tr → İng</button>
+  </div>
+
+  <div class="stats">
+    <div id="stat-index">Kelime: 1 / ?</div>
+    <div id="stat-score">Doğru: 0 / 0</div>
+  </div>
+
+  <div class="progress-wrapper">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <div class="english-word-label" id="promptLabel">İngilizce kelime / ifade</div>
+  <div class="english-word" id="englishWord">...</div>
+
+  <div class="input-group">
+    <input type="text" id="answerInput" placeholder="Türkçe anlamını yaz..." autocomplete="off">
+  </div>
+
+  <div class="buttons">
+    <button class="hint-btn" id="hintBtn">💡 İpucu</button>
+    <button class="next-btn" id="nextBtn">➡ Geç</button>
+  </div>
+
+  <div id="feedback" class="feedback"></div>
+
+  <div class="hint-label">İpucu / doğru cevap:</div>
+  <div class="hint-box">
+    <span class="hint-text" id="hintText"></span>
+  </div>
+
+  <div class="small">
+    Enter tuşu da “Geç” gibi çalışır.
+    <span id="reviewInfo" class="review-tag"></span>
+  </div>
+</div>
+
+<script>
+  const words = [
+    {en:"have", tr:"sahip olmak"},
+    {en:"tomorrow", tr:"yarın"},
+    {en:"afternoon", tr:"öğleden sonra"},
+    {en:"later", tr:"daha sonra"},
+    {en:"next", tr:"sonraki"},
+    {en:"week", tr:"hafta"},
+    {en:"single", tr:"bekar"},
+    {en:"married", tr:"evli"},
+    {en:"spell", tr:"hecelemek"},
+    {en:"our", tr:"bizim"},
+    {en:"much", tr:"fazla"},
+    {en:"last", tr:"son"},
+    {en:"middle", tr:"orta"},
+    {en:"inital", tr:"ilk"},
+    {en:"now", tr:"şimdi"},
+    {en:"say", tr:"söylemek"},
+    {en:"cup", tr:"kupa"},
+    {en:"bread", tr:"ekmek"},
+    {en:"grapes", tr:"üzümler"},
+    {en:"honey", tr:"bal"},
+    {en:"there", tr:"orada"},
+    {en:"is", tr:"oluyor"},
+    {en:"aren't", tr:"oluyor"},
+    {en:"are", tr:"oluyorlar"},
+    {en:"isnt", tr:"olumsuz/ yok"},
+    {en:"sure", tr:"emin"},
+    {en:"give", tr:"vermek"},
+    {en:"greengrocer", tr:"manav"},
+    {en:"some", tr:"biraz"},
+    {en:"berries", tr:"çilek"},
+    {en:"chemic", tr:"kimyasal"},
+    {en:"medicine", tr:"ilaç"},
+    {en:"daughter", tr:"kız evlat"},
+    {en:"busy", tr:"meşgul"},
+    {en:"worry", tr:"endişe"},
+    {en:"oranges", tr:"portakal"},
+    {en:"clothes", tr:"giysiler"},
+    {en:"want", tr:"istemek"},
+    {en:"shirt", tr:"gömlek"},
+    {en:"soon", tr:"yakında"},
+    {en:"does", tr:"yapar"},
+    {en:"shoe", tr:"ayakkabı"},
+    {en:"boutique", tr:"butik"},
+    {en:"things", tr:"şeyler"},
+    {en:"florist", tr:"çiçekci"},
+    {en:"bakery", tr:"fırın"},
+    {en:"jeweller", tr:"kuyumcu"},
+    {en:"warm", tr:"ılık"},
+    {en:"worn", tr:"yıpranmış"},
+    {en:"keep", tr:"tutmak"},
+    {en:"protect", tr:"korumak"},
+    {en:"shopping", tr:"alışveriş"},
+    {en:"singular", tr:"tekil"},
+    {en:"both", tr:"her ikiside"},
+    {en:"uncountable", tr:"sayılamayan"},
+    {en:"countable", tr:"sayılabilir"},
+    {en:"how", tr:"nasıl"},
+    {en:"many", tr:"çok"},
+    {en:"nouns", tr:"isimler"},
+    {en:"plural", tr:"çoğul"},
+    {en:"them", tr:"onları"},
+    {en:"count", tr:"sayma"},
+    {en:"table", tr:"masa"},
+    {en:"cheese", tr:"peynir"},
+    {en:"meat", tr:"et"},
+    {en:"but", tr:"ama"},
+    {en:"jar", tr:"kavanoz"},
+    {en:"ask", tr:"sormak"},
+    {en:"quanity", tr:"nicelik"},
+    {en:"something", tr:"bir şey"},
+    {en:"bag", tr:"çanta"},
+    {en:"often", tr:"sık sık"},
+    {en:"any", tr:"herhangi"},
+    {en:"use", tr:"kullanmak"},
+    {en:"sausages", tr:"sosisler"},
+    {en:"jam", tr:"reçel"},
+    {en:"bottle", tr:"şişe"},
+    {en:"cucumbers", tr:"salatalık"},
+    {en:"olives", tr:"zeytin"},
+    {en:"glass", tr:"bardak"},
+    {en:"loaf", tr:"ekmek somunu"},
+    {en:"egg", tr:"yumurta"},
+    {en:"muffins", tr:"kekler"},
+    {en:"how many", tr:"kaç tane"},
+    {en:"we got", tr:"elimizde"},
+    {en:"hungry", tr:"aç"},
+    {en:"bagels", tr:"simitler"},
+    {en:"about", tr:"hakkında"},
+    {en:"be", tr:"olmak"},
+    {en:"everday", tr:"gündelik"},
+    {en:"expression", tr:"ifade"},
+    {en:"morning", tr:"sabah"},
+    {en:"nice", tr:"güzel"},
+    {en:"meet", tr:"tanışmak"},
+    {en:"to", tr:"ile"},
+    {en:"everning", tr:"akşam"},
+    {en:"very", tr:"çok"},
+    {en:"young", tr:"genç"},
+    {en:"job", tr:"iş"},
+    {en:"graduate", tr:"mezun"},
+    {en:"celebrate", tr:"kutlamak"},
+    {en:"tonigh", tr:"bu akşam"},
+    {en:"then", tr:"daha sonra"},
+    {en:"we", tr:"biz"},
+    {en:"got", tr:"var"},
+    {en:"wife", tr:"eş"},
+    {en:"lawyer", tr:"avukat"},
+    {en:"fashion", tr:"moda"},
+    {en:"designer", tr:"tasarımcı"},
+    {en:"they", tr:"onlar"},
+    {en:"lots", tr:"çok"},
+    {en:"his", tr:"onun"},
+    {en:"excuse me", tr:"afedersiniz"},
+    {en:"canteen", tr:"kantin"},
+    {en:"together", tr:"birlikte"},
+    {en:"great", tr:"harika"},
+    {en:"by", tr:"tarafından"},
+    {en:"by the way", tr:"bu arada"},
+    {en:"newcomer", tr:"yeni gelen"},
+    {en:"arent", tr:"değil"},
+    {en:"her", tr:"onun"},
+    {en:"pleased", tr:"memnun"},
+    {en:"typical", tr:"tipik"},
+    {en:"here", tr:"burada"},
+    {en:"routin", tr:"rutin"},
+    {en:"looking", tr:"bakıyor"},
+    {en:"cloudy", tr:"bulutlu"},
+    {en:"cold", tr:"soğuk"},
+    {en:"foggy", tr:"sisli"},
+    {en:"hot", tr:"sıcak"},
+    {en:"rainy", tr:"yağmurlu"},
+    {en:"snowy", tr:"karlı"},
+    {en:"stormy", tr:"fırtınalı"},
+    {en:"sunny", tr:"güneşli"},
+    {en:"windy", tr:"rüzgarlı"},
+    {en:"nationality", tr:"millet"},
+    {en:"advective", tr:"sıfat"},
+    {en:"ordinary", tr:"sıradan"},
+    {en:"look", tr:"bak"},
+    {en:"when", tr:"ne zaman"},
+    {en:"cousin", tr:"kuzen"},
+    {en:"well", tr:"iyi"},
+    {en:"tiny", tr:"minik"},
+    {en:"lot", tr:"pay"},
+    {en:"vegatables", tr:"sebze"},
+    {en:"buy", tr:"satın almak"},
+    {en:"also", tr:"ayrıca"},
+    {en:"check", tr:"kontrol"},
+    {en:"roads", tr:"yollar"},
+    {en:"because", tr:"çünkü"},
+    {en:"famous", tr:"ünlü"},
+    {en:"peninsula", tr:"yarımada"},
+    {en:"place", tr:"yer"},
+    {en:"stren", tr:"güçlü"},
+    {en:"poor", tr:"fakir"},
+    {en:"rain", tr:"yağmur"},
+    {en:"evening", tr:"akşam"},
+    {en:"outdoors", tr:"açıkhava"},
+    {en:"lucky", tr:"şanslı"},
+    {en:"think", tr:"düşünmek"},
+    {en:"question", tr:"soru"},
+    {en:"work", tr:"çalışmak"},
+    {en:"pairs", tr:"çiftler"},
+    {en:"library", tr:"kütüphane"},
+    {en:"science", tr:"bilim"},
+    {en:"around", tr:"etrafında"},
+    {en:"corner", tr:"köşe"},
+    {en:"opposite", tr:"karşısında"},
+    {en:"yard", tr:"avlu"},
+    {en:"staffroom", tr:"personel odası"},
+    {en:"backpack", tr:"sırt çantası"},
+    {en:"late", tr:"geç"},
+    {en:"know", tr:"bilmek"},
+    {en:"wardrobe", tr:"giysi dolabı"},
+    {en:"isn'", tr:"değil mi"},
+    {en:"compare", tr:"karşılaştırma"},
+    {en:"most", tr:"en fazla"},
+    {en:"sea", tr:"deniz"},
+    {en:"draver", tr:"çekmece"},
+    {en:"messy", tr:"dağınık"},
+    {en:"kitchen", tr:"mutfak"},
+    {en:"experinse", tr:"deneyim"},
+    {en:"largest", tr:"en büyük"},
+    {en:"cheapest", tr:"en ucuz"},
+    {en:"behind", tr:"arkasında"},
+    {en:"messiest", tr:"en berbat"},
+    {en:"person", tr:"kişi"},
+    {en:"tidy", tr:"düzenli"},
+    {en:"armchair", tr:"koltuk"},
+    {en:"bathroom", tr:"banyo"},
+    {en:"sofa", tr:"kanepe"},
+    {en:"bedroom", tr:"yatak odası"},
+    {en:"living room", tr:"oturma odası"},
+    {en:"fridge", tr:"buzdolabı"},
+    {en:"flowers", tr:"çiçekler"},
+    {en:"trees", tr:"ağaçlar"},
+    {en:"garden", tr:"bahçe"},
+    {en:"cook", tr:"pişmek"},
+    {en:"put", tr:"koymak"},
+    {en:"into", tr:"içine"},
+    {en:"adjective", tr:"sıfat"},
+    {en:"dirty", tr:"kirli"},
+    {en:"every", tr:"her"},
+    {en:"degree", tr:"derece"},
+    {en:"near", tr:"yakın"},
+    {en:"taller", tr:"daha uzun"},
+    {en:"younger", tr:"daha genç"},
+    {en:"older", tr:"daha eski"},
+    {en:"comfortable", tr:"rahat"},
+    {en:"young", tr:"genç"},
+    {en:"melon", tr:"kavun"},
+    {en:"onion", tr:"soğan"},
+    {en:"than", tr:"göre"},
+    {en:"heavy", tr:"ağır"},
+    {en:"crowded", tr:"kalabalık"},
+    {en:"usually", tr:"genellikle"},
+    {en:"listen", tr:"dinle"},
+    {en:"air", tr:"hava"},
+    {en:"everything", tr:"her şey"},
+    {en:"pasta", tr:"makarna"},
+    {en:"rice", tr:"pirinç"},
+    {en:"lettuce", tr:"marul"},
+    {en:"at", tr:"ek örnek at home (evde)"},
+    {en:"too", tr:"fazla"},
+    {en:"juice", tr:"meyve suyu"},
+    {en:"carrots", tr:"havuç"},
+    {en:"twice", tr:"iki kere"},
+    {en:"month", tr:"ay"},
+    {en:"places", tr:"yer"},
+    {en:"cheap", tr:"ucuz"},
+    {en:"loaf", tr:"somun"},
+    {en:"fresh", tr:"taze"},
+    {en:"finally", tr:"sonunda"}
+  ];
+
+  const englishWordEl = document.getElementById("englishWord");
+  const answerInput = document.getElementById("answerInput");
+  const feedbackEl = document.getElementById("feedback");
+  const hintTextEl = document.getElementById("hintText");
+  const statIndexEl = document.getElementById("stat-index");
+  const statScoreEl = document.getElementById("stat-score");
+  const nextBtn = document.getElementById("nextBtn");
+  const hintBtn = document.getElementById("hintBtn");
+  const modeEnTrBtn = document.getElementById("modeEnTr");
+  const modeTrEnBtn = document.getElementById("modeTrEn");
+  const promptLabel = document.getElementById("promptLabel");
+  const progressBar = document.getElementById("progressBar");
+  const reviewInfo = document.getElementById("reviewInfo");
+
+  let mode = "en-tr"; // "en-tr" | "tr-en"
+  let order = [];
+  let currentPos = 0;
+  let correctCount = 0;
+  let totalAnswered = 0;
+  let reviewSet = new Set();   // yanlış yapılan kelimeler
+  let inReviewRound = false;
+  let hintStage = 0;
+
+  function normalize(str){
+    return str.toLowerCase()
+      .replace(/\s+/g," ")
+      .trim();
+  }
+
+  function shuffle(arr){
+    for(let i = arr.length -1; i>0; i--){
+      const j = Math.floor(Math.random() * (i+1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function buildOrderFromAll(){
+    order = shuffle([...Array(words.length).keys()]);
+    currentPos = 0;
+    inReviewRound = false;
+    updateReviewInfo();
+    updateProgress();
+  }
+
+  function buildOrderFromReview(){
+    const arr = Array.from(reviewSet);
+    order = shuffle(arr);
+    reviewSet.clear();
+    currentPos = 0;
+    inReviewRound = true;
+    updateReviewInfo();
+    updateProgress();
+  }
+
+  function updateReviewInfo(){
+    if(inReviewRound){
+      reviewInfo.textContent = " | Yanlış kelimeler tekrar turu";
+    }else if(reviewSet.size > 0){
+      reviewInfo.textContent = " | Bir sonraki turda " + reviewSet.size + " yanlış kelime tekrar edilecek";
+    }else{
+      reviewInfo.textContent = "";
+    }
+  }
+
+  function getCurrentWord(){
+    const idx = order[currentPos];
+    return {word: words[idx], index: idx};
+  }
+
+  function makeMask(str){
+    // her kelimenin ilk harfini göster, kalanını "_"
+    return str
+      .split(" ")
+      .map(w=>{
+        if(!w) return "";
+        if(w.length === 1) return w;
+        return w[0] + " " + "_".repeat(Math.min(w.length-1,5));
+      })
+      .join("  ");
+  }
+
+  function getCorrectAnswerForMode(wordObj){
+    return mode === "en-tr" ? wordObj.tr : wordObj.en;
+  }
+
+  function getPromptForMode(wordObj){
+    return mode === "en-tr" ? wordObj.en : wordObj.tr;
+  }
+
+  function updatePlaceholder(){
+    if(mode === "en-tr"){
+      answerInput.placeholder = "Türkçe anlamını yaz...";
+      promptLabel.textContent = "İngilizce kelime / ifade";
+    }else{
+      answerInput.placeholder = "İngilizcesini yaz...";
+      promptLabel.textContent = "Türkçe kelime / ifade";
+    }
+  }
+
+  function updateProgress(){
+    const pct = order.length === 0 ? 0 : ((currentPos) / order.length) * 100;
+    progressBar.style.width = pct + "%";
+    statIndexEl.textContent = "Kelime: " + (currentPos + 1) + " / " + (order.length || words.length);
+  }
+
+  function showWord(){
+    if(order.length === 0){
+      buildOrderFromAll();
+    }
+    const {word} = getCurrentWord();
+    const prompt = getPromptForMode(word);
+    englishWordEl.textContent = prompt;
+    hintTextEl.textContent = "";
+    answerInput.value = "";
+    feedbackEl.textContent = "";
+    feedbackEl.className = "feedback";
+    hintStage = 0;
+    updateProgress();
+    answerInput.focus();
+  }
+
+  function goNextRoundIfNeeded(){
+    currentPos++;
+    if(currentPos >= order.length){
+      // tur bitti
+      if(!inReviewRound && reviewSet.size > 0){
+        // önce yanlış kelimeler tekrar
+        buildOrderFromReview();
+      }else{
+        // yeni tam tur
+        buildOrderFromAll();
+      }
+    }
+  }
+
+  function checkAndNext(){
+    const {word, index} = getCurrentWord();
+    const correct = getCorrectAnswerForMode(word);
+    const userRaw = answerInput.value;
+    const user = normalize(userRaw);
+
+    if(!user){
+      // Boş geçerse bile en azından cevabı görsün
+      feedbackEl.textContent = "Cevap: " + correct;
+      feedbackEl.className = "feedback";
+    }else{
+      totalAnswered++;
+      const correctNorm = normalize(correct);
+      const isExact = user === correctNorm;
+      const contains = correctNorm.includes(user) || user.includes(correctNorm);
+
+      if(isExact || contains){
+        correctCount++;
+        feedbackEl.textContent = "Doğru ✔ (" + correct + ")";
+        feedbackEl.className = "feedback correct";
+      }else{
+        feedbackEl.textContent = "Yanlış ✖ Doğru: " + correct;
+        feedbackEl.className = "feedback wrong";
+        reviewSet.add(index);
+      }
+      statScoreEl.textContent = "Doğru: " + correctCount + " / " + totalAnswered;
+      updateReviewInfo();
+    }
+
+    goNextRoundIfNeeded();
+    setTimeout(showWord, 140);
+  }
+
+  function showHint(){
+    const {word} = getCurrentWord();
+    const correct = getCorrectAnswerForMode(word);
+
+    if(hintStage === 0){
+      hintStage = 1;
+      hintTextEl.textContent = makeMask(correct);
+    }else{
+      hintStage = 2;
+      hintTextEl.textContent = correct;
+    }
+  }
+
+  // Eventler
+  nextBtn.addEventListener("click", checkAndNext);
+  hintBtn.addEventListener("click", showHint);
+
+  answerInput.addEventListener("keydown", e=>{
+    if(e.key === "Enter"){
+      e.preventDefault();
+      checkAndNext();
+    }
+  });
+
+  modeEnTrBtn.addEventListener("click", ()=>{
+    if(mode === "en-tr") return;
+    mode = "en-tr";
+    modeEnTrBtn.classList.add("active");
+    modeTrEnBtn.classList.remove("active");
+    updatePlaceholder();
+    showWord();
+  });
+
+  modeTrEnBtn.addEventListener("click", ()=>{
+    if(mode === "tr-en") return;
+    mode = "tr-en";
+    modeTrEnBtn.classList.add("active");
+    modeEnTrBtn.classList.remove("active");
+    updatePlaceholder();
+    showWord();
+  });
+
+  // Başlat
+  buildOrderFromAll();
+  updatePlaceholder();
+  statScoreEl.textContent = "Doğru: 0 / 0";
+  showWord();
+</script>
+</body>
+</html>
